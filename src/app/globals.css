@@ -83,6 +83,53 @@ body {
   animation: float-slow 5s ease-in-out infinite;
 }
 
+@keyframes puff-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-7deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(4deg);
+  }
+}
+
+.puff-bob {
+  animation: puff-bob 2.8s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+
+@keyframes puff-chase {
+  0% {
+    transform: translate3d(-78px, 18px, 0) rotate(-14deg);
+  }
+  33% {
+    transform: translate3d(4px, -36px, 0) rotate(10deg);
+  }
+  66% {
+    transform: translate3d(82px, 14px, 0) rotate(-8deg);
+  }
+  100% {
+    transform: translate3d(-78px, 18px, 0) rotate(-14deg);
+  }
+}
+
+.puff-chase {
+  animation: puff-chase 1.3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-result-in,
+  .animate-float,
+  .puff-bob,
+  .puff-chase {
+    animation: none !important;
+  }
+}
+
 .font-display {
   font-family: var(--font-display), Georgia, serif;
 }

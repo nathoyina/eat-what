@@ -1,6 +1,8 @@
 "use client";
 
 import { FilterBar } from "@/components/FilterBar";
+import { LandingHero } from "@/components/LandingHero";
+import { Puffy } from "@/components/Puffy";
 import { LocationPicker } from "@/components/LocationPicker";
 import { ResultCard } from "@/components/ResultCard";
 import {
@@ -172,147 +174,7 @@ export function HomeApp() {
   };
 
   if (!started) {
-    return (
-      <div className="relative isolate min-h-[calc(100dvh-57px)] overflow-hidden bg-white">
-        <div className="mx-auto grid min-h-[calc(100dvh-57px)] max-w-6xl items-center gap-12 px-5 py-12 md:grid-cols-[1fr_0.9fr] md:px-8 lg:gap-20">
-          <div className="max-w-xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-ink-muted">
-              <span className="h-2 w-2 rounded-full bg-ink" aria-hidden />
-              Dinner, decided
-            </div>
-            <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.04em] text-ink sm:text-7xl lg:text-8xl">
-              Eat What?
-            </h1>
-            <p className="mt-6 max-w-lg text-2xl font-semibold leading-snug text-ink sm:text-3xl">
-              Singapore&apos;s meal, snack and drinks randomiser.
-            </p>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg">
-              Can&apos;t decide what to eat or drink? Pick a neighbourhood, then
-              meal, snack or drinks, cuisine and budget. We load live Google
-              Maps spots and spin one winner.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setStarted(true)}
-                className="group inline-flex items-center gap-3 rounded-full bg-lime-quiet px-7 py-3.5 text-lg font-bold text-ink transition hover:brightness-95 active:translate-y-0"
-              >
-                Find my makan
-                <span
-                  className="text-xl transition-transform group-hover:translate-x-1"
-                  aria-hidden
-                >
-                  →
-                </span>
-              </button>
-              <span className="text-sm font-semibold text-ink-muted">
-                No signup needed
-              </span>
-            </div>
-
-            <div className="mt-10 flex gap-8 border-t border-border pt-5">
-              <div>
-                <p className="font-display text-2xl font-bold text-ink">74</p>
-                <p className="text-xs font-semibold text-ink-muted">
-                  SG areas
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-bold text-ink">Live</p>
-                <p className="text-xs font-semibold text-ink-muted">
-                  Google places
-                </p>
-              </div>
-              <div>
-                <p className="font-display text-2xl font-bold text-ink">1</p>
-                <p className="text-xs font-semibold text-ink-muted">
-                  final answer
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="rounded-[2rem] border border-border bg-white p-5 sm:p-7">
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink-muted">
-                    Tonight&apos;s picks
-                  </p>
-                  <p className="mt-1 text-xl font-bold text-ink">
-                    Spin reel preview
-                  </p>
-                </div>
-                <span className="rounded-full border border-border bg-white px-2.5 py-1 text-xs font-bold text-ink-muted">
-                  Preview
-                </span>
-              </div>
-
-              <div
-                className="relative"
-                aria-label="Preview of the restaurant spin reel"
-              >
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-[88px] z-10 h-[88px] rounded-2xl border-2 border-ink"
-                  aria-hidden
-                />
-                <div
-                  className="pointer-events-none absolute left-0 top-1/2 z-20 -translate-y-1/2"
-                  aria-hidden
-                >
-                  <div className="h-0 w-0 border-y-[10px] border-l-[14px] border-y-transparent border-l-ink" />
-                </div>
-                <div
-                  className="pointer-events-none absolute right-0 top-1/2 z-20 -translate-y-1/2"
-                  aria-hidden
-                >
-                  <div className="h-0 w-0 border-y-[10px] border-r-[14px] border-y-transparent border-r-ink" />
-                </div>
-
-                <div className="overflow-hidden rounded-3xl border border-border bg-white">
-                  {[
-                    ["The Ramen Stall", "Japanese · $$"],
-                    ["Maxwell Food Centre", "Hawker · $"],
-                    ["The Coconut Club", "Malay · $$"],
-                  ].map(([name, detail]) => (
-                    <div
-                      key={name}
-                      className="flex h-[88px] flex-col justify-center border-b border-border/60 bg-white px-6 last:border-b-0"
-                    >
-                      <p className="text-lg font-bold leading-snug text-ink">
-                        {name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-ink-muted">{detail}</p>
-                    </div>
-                  ))}
-                </div>
-                <div
-                  className="pointer-events-none absolute inset-x-0 top-0 h-10 rounded-t-3xl bg-gradient-to-b from-white to-transparent"
-                  aria-hidden
-                />
-                <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 rounded-b-3xl bg-gradient-to-t from-white to-transparent"
-                  aria-hidden
-                />
-              </div>
-
-              <div className="mt-6 flex items-center justify-center">
-                <div className="rounded-full bg-lime-quiet px-10 py-3 text-lg font-bold text-ink">
-                  Spin
-                </div>
-              </div>
-            </div>
-            <div
-              className="absolute -bottom-5 -right-2 rotate-6 rounded-full bg-ink px-4 py-2 text-sm font-bold text-white sm:-right-6"
-              aria-hidden
-            >
-              Confirm can eat! ✦
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <LandingHero onStart={() => setStarted(true)} />;
   }
 
   const hasSearched = searchRequest !== null;
@@ -368,21 +230,26 @@ export function HomeApp() {
                     </p>
                   </div>
                   <div className="rounded-2xl border border-border bg-white px-4 py-6 text-center">
-                    <p className="font-semibold text-ink-muted">Fetching places…</p>
+                    <Puffy mood="happy" className="mx-auto h-24 w-24" />
+                    <p className="mt-2 font-semibold text-ink-muted">Fetching places…</p>
                   </div>
                 </>
               ) : placesState.status === "error" ? (
                 <div className="rounded-2xl border border-border bg-white px-4 py-6 text-center">
-                  <p className="font-semibold text-ink">
+                  <Puffy mood="sad" className="mx-auto h-24 w-24" />
+                  <p className="mt-2 font-semibold text-ink">
                     {placesState.message ?? "Couldn’t load spots. Try again."}
                   </p>
                 </div>
               ) : poolRecovery?.variant === "empty" ? (
-                <EmptySpotsPanel
-                  ui={poolRecovery}
-                  onWidenReach={() => handleRecovery("widen-reach")}
-                  onAnyCuisine={() => handleRecovery("any-cuisine")}
-                />
+                <div className="space-y-3">
+                  <Puffy mood="sad" className="h-28 w-28" />
+                  <EmptySpotsPanel
+                    ui={poolRecovery}
+                    onWidenReach={() => handleRecovery("widen-reach")}
+                    onAnyCuisine={() => handleRecovery("any-cuisine")}
+                  />
+                </div>
               ) : poolRecovery?.variant === "single" ? (
                 <SingleSpotPanel
                   ui={poolRecovery}

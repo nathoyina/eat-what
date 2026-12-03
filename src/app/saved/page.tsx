@@ -1,5 +1,6 @@
 "use client";
 
+import { Puffy } from "@/components/Puffy";
 import { googleMapsUrl } from "@/lib/restaurants";
 import { useSavedSpots } from "@/lib/hooks";
 import { removeSaved } from "@/lib/storage";
@@ -18,10 +19,11 @@ export default function SavedPage() {
       </p>
 
       {spots.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-border bg-white px-5 py-10 text-center">
-          <p className="font-semibold">No saves yet.</p>
+        <div className="mt-10 bg-white px-5 py-6 text-center">
+          <Puffy mood="sad" className="mx-auto h-28 w-28" />
+          <p className="mt-2 font-semibold">No saves yet.</p>
           <p className="mt-1 text-sm text-ink-muted">
-            Spin, land on a winner, then tap Save for later.
+            Spin a spot, then tap Save if you want it for later.
           </p>
           <Link
             href="/"

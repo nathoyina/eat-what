@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img"><title>Puffy, a smiling curry puff</title>
+<ellipse cx="120" cy="214" rx="76" ry="8" fill="#292524" opacity=".08"/>
+<path d="M28 170 A92 87 0 0 1 212 170 C212 192 196 204 176 204 L64 204 C44 204 28 192 28 170Z" fill="#E7B25E" stroke="#292524" stroke-width="5" stroke-linejoin="round"/>
+<path d="M48 170 A72 68 0 0 1 192 170" fill="none" stroke="#292524" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<line x1="28.5" y1="160.9" x2="48.4" y2="162.9" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="32.5" y1="143.0" x2="51.5" y2="148.9" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="40.3" y1="126.3" x2="57.6" y2="135.8" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="51.6" y1="111.5" x2="66.5" y2="124.2" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="65.9" y1="99.3" x2="77.7" y2="114.7" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="82.6" y1="90.2" x2="90.7" y2="107.5" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="100.9" y1="84.5" x2="105.0" y2="103.1" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="120.0" y1="82.6" x2="120.0" y2="101.6" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="139.1" y1="84.5" x2="135.0" y2="103.1" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="157.4" y1="90.2" x2="149.3" y2="107.5" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="174.1" y1="99.3" x2="162.3" y2="114.7" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="188.4" y1="111.5" x2="173.5" y2="124.2" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="199.7" y1="126.3" x2="182.4" y2="135.8" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="207.5" y1="143.0" x2="188.5" y2="148.9" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<line x1="211.5" y1="160.9" x2="191.6" y2="162.9" stroke="#292524" stroke-width="4" stroke-linecap="round"/>
+<circle cx="94" cy="162" r="7" fill="#292524"/><circle cx="146" cy="162" r="7" fill="#292524"/>
+<path d="M108 177 Q120 189 132 177" fill="none" stroke="#292524" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="76" cy="178" rx="9" ry="6" fill="#FFB7B2"/><ellipse cx="164" cy="178" rx="9" ry="6" fill="#FFB7B2"/>
+</svg>

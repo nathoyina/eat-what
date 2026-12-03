@@ -1,5 +1,6 @@
 "use client";
 
+import { Puffy } from "@/components/Puffy";
 import {
   buildSharePayload,
   formatConfidenceLine,
@@ -161,7 +162,10 @@ export function ResultCard({
   return (
     <div className="animate-result-in space-y-5 rounded-3xl bg-white p-1 sm:p-2">
       <div className="space-y-2">
-        <p className="text-sm text-ink-muted">Tonight’s makan</p>
+        <div className="flex items-end justify-between gap-3">
+          <p className="text-sm text-ink-muted">Tonight’s makan</p>
+          <Puffy mood="happy" className="h-16 w-16 shrink-0" />
+        </div>
         <h3 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl">
           {restaurant.name}
         </h3>
