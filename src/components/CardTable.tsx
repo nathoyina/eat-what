@@ -85,15 +85,14 @@ export function CardTable({
           <button type="button" onClick={onSpin} className={quietPrimaryCtaCompact}>
             Spin again
           </button>
-          {canWiden ? (
-            <button
-              type="button"
-              onClick={onWidenReach}
-              className="text-sm font-semibold text-ink underline-offset-2 hover:underline"
-            >
-              Widen reach
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={onWidenReach}
+            disabled={!canWiden}
+            className="text-sm font-semibold text-ink underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Widen reach
+          </button>
         </div>
       ) : null}
     </div>

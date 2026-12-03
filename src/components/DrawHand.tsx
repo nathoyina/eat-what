@@ -140,7 +140,7 @@ function DrawSlip({
         Skip
       </div>
       <div
-        className={`draw-slip relative bg-white ${opened ? "ring-2 ring-lime-quiet" : ""}`}
+        className={`draw-slip relative touch-pan-y bg-white ${opened ? "ring-2 ring-lime-quiet" : ""}`}
         style={{
           transform: `translateX(${offset}px)`,
           transition: dragging || reduced ? "none" : "transform 160ms ease",
@@ -149,6 +149,7 @@ function DrawSlip({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onDragStart={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (event.key === "ArrowLeft") {
             event.preventDefault();
@@ -189,8 +190,9 @@ function DrawSlip({
                 alt=""
                 fill
                 unoptimized
+                draggable={false}
                 sizes="100vw"
-                className="object-cover"
+                className="pointer-events-none object-cover"
                 onError={() => setPhotoFailed(true)}
               />
             </div>
