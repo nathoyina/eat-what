@@ -2,7 +2,6 @@
 
 import { Puffy } from "@/components/Puffy";
 import { spinRevealDelay } from "@/lib/spin-draw";
-import { quietPrimaryCtaCompact } from "@/lib/quiet-ui";
 import { useEffect, useRef } from "react";
 
 type Props = {
@@ -10,15 +9,9 @@ type Props = {
   onDone: () => void;
 };
 
-const CHASE = [
-  { delay: "0s", puff: "h-14 w-14" },
-  { delay: "-0.43s", puff: "h-12 w-12" },
-  { delay: "-0.86s", puff: "h-11 w-11" },
-] as const;
-
 /**
  * Names stay off the screen. The hand was chosen before this mounts.
- * `prefers-reduced-motion` reveals immediately and the CSS kills the motion.
+ * Reduced motion skips the wobble and reveals the same hand immediately.
  */
 export function PuffSpin({ spinId, onDone }: Props) {
   const onDoneRef = useRef(onDone);
@@ -41,28 +34,14 @@ export function PuffSpin({ spinId, onDone }: Props) {
   }, [spinId]);
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-3 py-4">
       <p className="sr-only" role="status">
-        Shuffling three spots
+        Puffy is picking
       </p>
-      <div className="relative h-56 w-full max-w-sm" aria-hidden>
-        {CHASE.map((item, index) => (
-          <div
-            key={index}
-            className="puff-chase absolute left-1/2 top-1/2"
-            style={{ animationDelay: item.delay }}
-          >
-            <Puffy mood="happy" className={item.puff} />
-          </div>
-        ))}
-        <div className="puff-bob absolute left-1/2 top-1/2 -ml-16 -mt-16">
-          <Puffy mood="happy" className="h-32 w-32" />
-        </div>
+      <div className="puff-wobble" aria-hidden>
+        <Puffy mood="happy" className="h-40 w-40" />
       </div>
-      <p className="text-sm font-semibold text-ink-muted">Shuffling the plate…</p>
-      <button type="button" disabled className={quietPrimaryCtaCompact}>
-        Spinning…
-      </button>
+      <p className="text-base font-semibold text-ink">Puffy is picking…</p>
     </div>
   );
 }

@@ -4,12 +4,12 @@ export const homeFaqs = [
   {
     question: "How does Eat What pick a spot?",
     answer:
-      "You choose a Singapore neighbourhood or use your location, then set meal, snack or drinks, cuisine, price and how far you will go. Eat What loads live places from Google Maps, puts a shortlist on a spin reel, and lands on one spot.",
+      "You choose a Singapore neighbourhood or use your location, then set meal, snack or drinks, cuisine, price and how far you will go. Eat What loads live places from Google Maps and puts three spots on the table. Swipe left on the ones you don't want, then open one in Google Maps.",
   },
   {
     question: "Can I spin for snacks or drinks, not just dinner?",
     answer:
-      "Yes. Kind is a required filter: Meal for restaurants and hawker food, Snack for dessert and bites, or Drinks for cafes, tea, coffee and bars. Then spin a nearby winner from Google Maps.",
+      "Yes. Kind is a required filter: Meal for restaurants and hawker food, Snack for dessert and bites, or Drinks for cafes, tea, coffee and bars. Then Puffy picks three nearby spots. Swipe left on the ones you don't want.",
   },
   {
     question: "Does it work for hawker centres and cafes?",
@@ -24,7 +24,7 @@ export const homeFaqs = [
   {
     question: "Is Eat What free?",
     answer:
-      "Yes. There is no account. Pick filters, spin, and open the winner in Google Maps. You can save favourites on this device.",
+      "Yes. There is no account. Pick filters, spin three spots, swipe away the ones you don't want, and open one in Google Maps. You can save favourites on this device.",
   },
 ] as const;
 

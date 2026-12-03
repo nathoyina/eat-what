@@ -7,7 +7,7 @@ export const SPIN_DRAW_COUNT = 3;
  * Shuffle animation length. The hand is already chosen before this wait.
  * Reduced motion skips the wait; it must not change which places were picked.
  */
-export const SPIN_REVEAL_MS = 2600;
+export const SPIN_REVEAL_MS = 2000;
 
 export function spinRevealDelay(
   prefersReducedMotion: boolean,

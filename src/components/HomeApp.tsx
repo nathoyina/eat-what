@@ -1,6 +1,7 @@
 "use client";
 
 import { CardTable } from "@/components/CardTable";
+import { SpotSheet } from "@/components/SpotSheet";
 import { FilterBar } from "@/components/FilterBar";
 import { LandingHero } from "@/components/LandingHero";
 import { Puffy } from "@/components/Puffy";
@@ -18,8 +19,11 @@ import {
   originFromLocation,
   walkLabelFromOrigin,
 } from "@/lib/result-card";
+import { quietChipIdle } from "@/lib/quiet-ui";
 import {
   MIN_WHEEL_CANDIDATES,
+  SINGLE_SPOT_HEADING,
+  WIDEN_REACH_LABEL,
   applyRecoveryAction,
   nextWiderReach,
   recoveryUi,
@@ -90,7 +94,7 @@ export function HomeApp() {
     setHandKey(poolKey);
     setOpenedId(null);
     setSpinning(false);
-    if (pool.length === 2) {
+    if (pool.length > 0 && pool.length < SPIN_DRAW_COUNT) {
       setPhase("revealed");
       setVisible(pool);
       setLastShownIds(pool.map((spot) => spot.id));
@@ -183,7 +187,7 @@ export function HomeApp() {
   const handleSpinRequest = () => {
     if (spinning) return;
     if (cardsMode) {
-      if (pool.length < SPIN_DRAW_COUNT) return;
+      if (pool.length < 1) return;
       const next = pickSpinDraw(pool, { excludeIds: lastShownIds });
       if (next.length === 0) return;
       trackSpinStarted("cards_v2");
@@ -325,26 +329,34 @@ export function HomeApp() {
                     onAnyCuisine={() => handleRecovery("any-cuisine")}
                   />
                 </div>
-              ) : poolRecovery?.variant === "single" ? (
-                <SingleSpotPanel
-                  ui={poolRecovery}
-                  onTakeSpot={handleTakeOnlySpot}
-                  onWidenReach={() => handleRecovery("widen-reach")}
-                />
-              ) : cardsMode ? (
+              ) : cardsMode && pool.length >= 1 ? (
                 <>
                   <CardTable
                     phase={phase}
                     poolCount={pool.length}
                     cards={visible}
+                    walkById={Object.fromEntries(
+                      visible.map((spot) => [
+                        spot.id,
+                        walkLabelFromOrigin(
+                          originFromLocation(location, areas),
+                          spot,
+                        ),
+                      ]),
+                    )}
                     openedId={openedId}
                     spinId={spinId}
+                    canWiden={
+                      searchRequest != null &&
+                      nextWiderReach(searchRequest.filters) !== null
+                    }
                     onSpin={handleSpinRequest}
                     onReveal={handleCardsReveal}
                     onOpen={setOpenedId}
                     onDiscard={handleDiscard}
+                    onWidenReach={() => handleRecovery("widen-reach")}
                   />
-                  {pool.length === 2 && searchRequest ? (
+                  {visible.length > 0 && pool.length === 2 && searchRequest ? (
                     <TwoSpotHint
                       canWidenReach={
                         !spinning &&
@@ -353,7 +365,26 @@ export function HomeApp() {
                       onWidenReach={() => handleRecovery("widen-reach")}
                     />
                   ) : null}
+                  {visible.length > 0 && pool.length === 1 && searchRequest ? (
+                    <div className="flex flex-col items-center gap-3 pt-1 text-center">
+                      <p className="text-sm text-ink-muted">{SINGLE_SPOT_HEADING}</p>
+                      <button
+                        type="button"
+                        onClick={() => handleRecovery("widen-reach")}
+                        disabled={nextWiderReach(searchRequest.filters) === null}
+                        className={`${quietChipIdle} disabled:cursor-not-allowed disabled:opacity-40`}
+                      >
+                        {WIDEN_REACH_LABEL}
+                      </button>
+                    </div>
+                  ) : null}
                 </>
+              ) : poolRecovery?.variant === "single" ? (
+                <SingleSpotPanel
+                  ui={poolRecovery}
+                  onTakeSpot={handleTakeOnlySpot}
+                  onWidenReach={() => handleRecovery("widen-reach")}
+                />
               ) : (
                 <>
                   <div>
@@ -385,37 +416,31 @@ export function HomeApp() {
             </section>
           )}
 
-          {detail && (!cardsMode || phase === "revealed") && (
-            <div className="space-y-3">
-              {cardsMode && visible.some((spot) => spot.id !== detail.id) ? (
-                <button
-                  type="button"
-                  onClick={() => setOpenedId(null)}
-                  className="text-sm font-semibold text-ink-muted underline-offset-2 hover:text-ink hover:underline"
-                >
-                  Back to the other spots
-                </button>
-              ) : null}
-              <ResultCard
-                restaurant={detail}
-                walkLabel={walkLabelFromOrigin(
-                  originFromLocation(location, areas),
-                  detail,
-                )}
-                saved={savedIds.has(detail.id)}
-                onSave={handleSave}
-                onSpinAgain={
-                  cardsMode
-                    ? pool.length >= SPIN_DRAW_COUNT && phase !== "spinning"
-                      ? handleSpinRequest
-                      : undefined
-                    : pool.length >= 2
-                      ? handleSpinRequest
-                      : undefined
-                }
-              />
-            </div>
-          )}
+          {cardsMode && detail && phase === "revealed" ? (
+            <SpotSheet
+              restaurant={detail}
+              walkLabel={walkLabelFromOrigin(
+                originFromLocation(location, areas),
+                detail,
+              )}
+              saved={savedIds.has(detail.id)}
+              onSave={handleSave}
+              onClose={() => setOpenedId(null)}
+            />
+          ) : null}
+
+          {!cardsMode && detail ? (
+            <ResultCard
+              restaurant={detail}
+              walkLabel={walkLabelFromOrigin(
+                originFromLocation(location, areas),
+                detail,
+              )}
+              saved={savedIds.has(detail.id)}
+              onSave={handleSave}
+              onSpinAgain={pool.length >= 2 ? handleSpinRequest : undefined}
+            />
+          ) : null}
         </>
       )}
 

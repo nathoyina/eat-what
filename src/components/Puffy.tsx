@@ -19,7 +19,7 @@ export function Puffy({ mood = "happy", className = "h-40 w-40" }: Props) {
   if (mood === "sad") {
     return (
       <div className={`relative ${className}`} role="img" aria-label="Puffy, a sad curry puff">
-        {/* The file stays the single body. This layer only replaces eyes and mouth. */}
+        {/* Same body and dot eyes. This layer only turns the smile into a frown. */}
         <Image
           src="/puffy.svg"
           alt=""
@@ -33,11 +33,7 @@ export function Puffy({ mood = "happy", className = "h-40 w-40" }: Props) {
           className="absolute inset-0 h-full w-full"
           aria-hidden
         >
-          <circle cx="94" cy="162" r="9" fill="#E7B25E" />
-          <circle cx="146" cy="162" r="9" fill="#E7B25E" />
-          <ellipse cx="120" cy="183" rx="16" ry="12" fill="#E7B25E" />
-          <circle cx="94" cy="160" r="6.5" fill="#292524" />
-          <circle cx="146" cy="160" r="6.5" fill="#292524" />
+          <ellipse cx="120" cy="183" rx="18" ry="14" fill="#E7B25E" />
           <path
             d="M108 186 Q120 174 132 186"
             fill="none"

@@ -1,13 +1,18 @@
 "use client";
 
-import { Puffy } from "@/components/Puffy";
-import { quietChipIdle } from "@/lib/quiet-ui";
+import { formatConfidenceLine } from "@/lib/result-card";
+import { placePhotoSrc } from "@/lib/place-photo";
+import Image from "next/image";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 export type DrawCardModel = {
   id: string;
   name: string;
   cuisine: string;
+  rating?: number | null;
+  openNow?: boolean | null;
+  photoName?: string;
+  walkLabel?: string | null;
 };
 
 type Props = {
@@ -17,16 +22,13 @@ type Props = {
   onDiscard: (id: string) => void;
 };
 
-const TILTS = [-1.6, 1.4, -0.6];
-
 export function DrawHand({ cards, openedId, onOpen, onDiscard }: Props) {
   return (
-    <ul className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
-      {cards.map((card, index) => (
-        <li key={card.id} className="min-w-0 sm:flex-1">
+    <ul className="flex flex-col gap-3">
+      {cards.map((card) => (
+        <li key={card.id}>
           <DrawSlip
             card={card}
-            tilt={TILTS[index] ?? 0}
             opened={openedId === card.id}
             onOpen={onOpen}
             onDiscard={onDiscard}
@@ -37,26 +39,37 @@ export function DrawHand({ cards, openedId, onOpen, onDiscard }: Props) {
   );
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function DrawSlip({
   card,
-  tilt,
   opened,
   onOpen,
   onDiscard,
 }: {
   card: DrawCardModel;
-  tilt: number;
   opened: boolean;
   onOpen: (id: string) => void;
   onDiscard: (id: string) => void;
 }) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const moved = useRef(false);
   const leavingRef = useRef(false);
   const drag = useRef({ x: 0, y: 0, pointerId: -1, locked: false });
   const timer = useRef<number | null>(null);
+  const line = formatConfidenceLine({
+    rating: card.rating,
+    walkLabel: card.walkLabel,
+    openNow: card.openNow,
+  });
+  const showPhoto = Boolean(card.photoName) && !photoFailed;
 
   useEffect(() => {
     return () => {
@@ -67,16 +80,12 @@ function DrawSlip({
   const beginDiscard = () => {
     if (leavingRef.current) return;
     leavingRef.current = true;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (prefersReducedMotion()) {
       onDiscard(card.id);
       return;
     }
-    setLeaving(true);
-    setOffset(-440);
-    timer.current = window.setTimeout(() => onDiscard(card.id), 190);
+    setOffset(-480);
+    timer.current = window.setTimeout(() => onDiscard(card.id), 160);
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -108,7 +117,7 @@ function DrawSlip({
       drag.current.locked = true;
     }
     moved.current = true;
-    setOffset(Math.min(28, dx));
+    setOffset(Math.min(16, dx));
   };
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
@@ -116,37 +125,37 @@ function DrawSlip({
     const dx = event.clientX - drag.current.x;
     drag.current.pointerId = -1;
     setDragging(false);
-    if (dx <= -88) {
+    if (dx <= -72) {
       beginDiscard();
       return;
     }
     setOffset(0);
   };
 
-  const rotation = leaving ? -8 : tilt;
+  const reduced = prefersReducedMotion();
 
   return (
-    <div
-      className={`touch-pan-y select-none rounded-[1.6rem] border-2 bg-white shadow-[4px_4px_0_#1c1917] ${
-        opened ? "border-lime-quiet" : "border-ink"
-      }`}
-      style={{
-        transform: `translateX(${offset}px) rotate(${rotation}deg)`,
-        transition: dragging ? "none" : "transform 180ms ease",
-      }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endDrag}
-      onPointerCancel={endDrag}
-      onKeyDown={(event) => {
-        if (event.key === "ArrowLeft") {
-          event.preventDefault();
-          beginDiscard();
-        }
-      }}
-    >
-      <div className="flex items-start justify-between gap-2 px-4 pt-4">
-        <Puffy mood="happy" className="h-11 w-11 shrink-0" />
+    <div className="relative overflow-hidden rounded-[1.4rem]">
+      <div className="absolute inset-0 flex items-center justify-end bg-ink px-6 text-base font-bold text-white">
+        Skip
+      </div>
+      <div
+        className={`draw-slip relative bg-white ${opened ? "ring-2 ring-lime-quiet" : ""}`}
+        style={{
+          transform: `translateX(${offset}px)`,
+          transition: dragging || reduced ? "none" : "transform 160ms ease",
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            beginDiscard();
+          }
+        }}
+      >
         <button
           type="button"
           data-skip
@@ -154,36 +163,48 @@ function DrawSlip({
             event.stopPropagation();
             beginDiscard();
           }}
-          className={quietChipIdle}
+          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white text-lg font-bold leading-none text-ink"
           aria-label={`Skip ${card.name}`}
         >
-          Skip
+          ✕
+        </button>
+        <button
+          type="button"
+          id={`draw-open-${card.id}`}
+          onClick={() => {
+            if (moved.current) {
+              moved.current = false;
+              return;
+            }
+            onOpen(card.id);
+          }}
+          className="block w-full text-left"
+          aria-expanded={opened}
+          aria-label={`See ${card.name}`}
+        >
+          {showPhoto && card.photoName ? (
+            <div className="relative h-36 w-full bg-bg-soft">
+              <Image
+                src={placePhotoSrc(card.photoName)}
+                alt=""
+                fill
+                unoptimized
+                sizes="100vw"
+                className="object-cover"
+                onError={() => setPhotoFailed(true)}
+              />
+            </div>
+          ) : null}
+          <div className="px-4 py-3 pr-12">
+            <p className="font-display text-2xl font-bold leading-tight text-ink">
+              {card.name}
+            </p>
+            {line ? (
+              <p className="mt-1 text-sm text-ink-muted">{line}</p>
+            ) : null}
+          </div>
         </button>
       </div>
-      <button
-        type="button"
-        id={`draw-open-${card.id}`}
-        onClick={() => {
-          if (moved.current) {
-            moved.current = false;
-            return;
-          }
-          onOpen(card.id);
-        }}
-        className="block w-full px-4 pb-4 pt-2 text-left"
-        aria-expanded={opened}
-        aria-label={`See ${card.name}`}
-      >
-        <p className="font-display text-2xl font-bold leading-tight text-ink">
-          {card.name}
-        </p>
-        {card.cuisine ? (
-          <p className="mt-1 text-sm text-ink-muted">{card.cuisine}</p>
-        ) : null}
-        <p className="mt-3 text-xs font-semibold text-ink">
-          {opened ? "On the table" : "Tap for the map"}
-        </p>
-      </button>
     </div>
   );
 }
