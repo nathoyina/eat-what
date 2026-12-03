@@ -1,7 +1,6 @@
 "use client";
 
 import { Puffy } from "@/components/Puffy";
-import { areas } from "@/lib/restaurants";
 
 type Props = {
   onStart: () => void;
@@ -9,22 +8,9 @@ type Props = {
 
 export function LandingHero({ onStart }: Props) {
   return (
-    <div className="relative isolate min-h-[calc(100dvh-57px)] overflow-hidden bg-white">
-      <div
-        className="pointer-events-none absolute left-[8%] top-16 h-3 w-3 rounded-full bg-[#F6C453]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute left-[18%] top-40 h-2 w-2 rounded-full bg-[#E39B2E]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute bottom-24 right-[12%] h-2.5 w-2.5 rounded-full bg-[#F6C453]"
-        aria-hidden
-      />
-
-      <div className="mx-auto max-w-5xl px-5 pb-16 pt-8 md:px-8 md:pt-12">
-        <div className="relative md:min-h-[540px]">
+    <div className="relative isolate overflow-hidden bg-white">
+      <div className="mx-auto max-w-5xl px-5 pb-8 pt-8 md:px-8 md:pb-10 md:pt-12">
+        <div className="relative md:min-h-[26rem]">
           <div className="max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-ink">
               <span className="h-2 w-2 rounded-full bg-ink" aria-hidden />
@@ -74,7 +60,7 @@ export function LandingHero({ onStart }: Props) {
             </div>
           </div>
 
-          <div className="relative mt-10 md:absolute md:right-0 md:top-2 md:mt-0 md:w-[320px]">
+          <div className="relative mt-8 md:absolute md:right-0 md:top-0 md:mt-0 md:w-[280px]">
             <div className="relative ml-6 max-w-[15rem] -rotate-2 rounded-[1.4rem] border-2 border-ink bg-white px-4 py-3 text-sm font-bold leading-snug text-ink shadow-[3px_3px_0_#1c1917]">
               Hungry already? Give me a spin.
               <span
@@ -82,28 +68,13 @@ export function LandingHero({ onStart }: Props) {
                 aria-hidden
               />
             </div>
-            <div className="puff-bob mt-2 w-56 sm:w-64">
-              <Puffy mood="happy" className="h-56 w-56 sm:h-64 sm:w-64" />
+            <div className="puff-bob mx-auto mt-2 w-52 sm:w-60">
+              <Puffy mood="happy" className="mx-auto h-52 w-52 sm:h-60 sm:w-60" />
             </div>
-            <p className="absolute bottom-6 left-0 -rotate-6 rounded-full bg-ink px-4 py-2 text-sm font-bold text-white">
+            <p className="mx-auto mt-3 w-fit -rotate-2 rounded-full bg-ink px-4 py-2 text-sm font-bold text-white md:absolute md:bottom-2 md:left-0 md:mx-0 md:mt-0 md:-rotate-6">
               Confirm can eat!
             </p>
           </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4 border-t border-dashed border-ink/20 pt-5 md:mt-2">
-          <p className="font-display leading-none text-ink">
-            <span className="text-3xl font-bold">{areas.length}</span>
-            <span className="mt-1 block font-sans text-xs font-semibold text-ink-muted">
-              neighbourhoods
-            </span>
-          </p>
-          <p className="-rotate-1 border-b-2 border-dashed border-ink/30 pb-1 text-sm font-semibold text-ink">
-            Live Google spots, not a made-up list
-          </p>
-          <p className="rotate-1 rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-white">
-            One spin, then you go
-          </p>
         </div>
       </div>
     </div>
