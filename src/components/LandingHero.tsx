@@ -1,12 +1,14 @@
 "use client";
 
 import { Puffy } from "@/components/Puffy";
+import { isCardSpin } from "@/lib/spin-version";
 
 type Props = {
   onStart: () => void;
 };
 
 export function LandingHero({ onStart }: Props) {
+  const cards = isCardSpin();
   return (
     <div className="relative isolate overflow-hidden bg-white">
       <div className="mx-auto max-w-5xl px-5 pb-8 pt-8 md:px-8 md:pb-10 md:pt-12">
@@ -33,12 +35,14 @@ export function LandingHero({ onStart }: Props) {
               />
             </svg>
             <p className="mt-5 max-w-md font-display text-2xl font-semibold leading-snug text-ink sm:text-3xl">
-              A curry puff picks your makan.
+              {cards
+                ? "A curry puff picks three."
+                : "A curry puff picks your makan."}
             </p>
             <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg">
-              Choose a neighbourhood. We check live Google Maps spots, then
-              spin one real place. Open it in Maps, or spin again if the table
-              says no.
+              {cards
+                ? "Choose a neighbourhood. We pick three spots. Swipe left on the ones you don't want."
+                : "Choose a neighbourhood. We check live Google Maps spots, then spin one real place. Open it in Maps, or spin again if the table says no."}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
@@ -62,7 +66,7 @@ export function LandingHero({ onStart }: Props) {
 
           <div className="relative mt-8 md:absolute md:right-0 md:top-0 md:mt-0 md:w-[280px]">
             <div className="relative ml-6 max-w-[15rem] -rotate-2 rounded-[1.4rem] border-2 border-ink bg-white px-4 py-3 text-sm font-bold leading-snug text-ink shadow-[3px_3px_0_#1c1917]">
-              Hungry already? Give me a spin.
+              {cards ? "You can still say no." : "Hungry already? Give me a spin."}
               <span
                 className="absolute -bottom-2 left-8 h-4 w-4 rotate-45 border-b-2 border-r-2 border-ink bg-white"
                 aria-hidden
