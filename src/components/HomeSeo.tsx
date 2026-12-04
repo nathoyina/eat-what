@@ -37,9 +37,9 @@ export function HomeSeo() {
                 3. Spin once and go
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                A reel of real nearby spots stops on one winner. Open it in
-                Google Maps, save it for later, or spin again if the table
-                vetoes.
+                Puffy picks three real nearby spots. Swipe left on the ones you
+                don&apos;t want, then tap one to open it in Google Maps or save
+                it. Spin again for a fresh set.
               </p>
             </li>
           </ol>

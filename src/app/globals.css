@@ -117,6 +117,21 @@ body {
   animation: puff-chase 1.3s ease-in-out infinite;
 }
 
+@keyframes puff-wobble {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+.puff-wobble {
+  animation: puff-wobble 0.42s ease-in-out infinite;
+  transform-origin: 50% 70%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -125,8 +140,11 @@ body {
   .animate-result-in,
   .animate-float,
   .puff-bob,
-  .puff-chase {
+  .puff-chase,
+  .puff-wobble,
+  .draw-slip {
     animation: none !important;
+    transition: none !important;
   }
 }
 

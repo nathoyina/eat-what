@@ -1,6 +1,7 @@
 "use client";
 
 import { Puffy } from "@/components/Puffy";
+import { isCardSpin } from "@/lib/spin-version";
 import { googleMapsUrl } from "@/lib/restaurants";
 import { useSavedSpots } from "@/lib/hooks";
 import { removeSaved } from "@/lib/storage";
@@ -23,7 +24,9 @@ export default function SavedPage() {
           <Puffy mood="sad" className="mx-auto h-28 w-28" />
           <p className="mt-2 font-semibold">No saves yet.</p>
           <p className="mt-1 text-sm text-ink-muted">
-            Spin a spot, then tap Save if you want it for later.
+            {isCardSpin()
+              ? "Spin three spots, then tap Save on the one you want for later."
+              : "Spin a spot, then tap Save if you want it for later."}
           </p>
           <Link
             href="/"
