@@ -1121,6 +1121,24 @@ export async function fetchNearbyFoodPlaces(opts: {
     });
   }
 
+  const picked = selected.filter((c) => c && c !== "any");
+  // One Nearby call with several primary types under-fills: Bukit Panjang
+  // with Chinese + Thai + Japanese + Korean came back with 4 places, while
+  // the same cuisines searched one at a time returned about 20. Search each
+  // cuisine on its own and merge.
+  if (picked.length > 1) {
+    const batches = await Promise.all(
+      picked.map((cuisine) =>
+        fetchNearbyFoodPlaces({ ...opts, cuisines: [cuisine], priceFilter }),
+      ),
+    );
+    const byId = new Map<string, Restaurant>();
+    for (const batch of batches) {
+      for (const spot of batch) byId.set(spot.id, spot);
+    }
+    return [...byId.values()];
+  }
+
   const primaryTypes = googleTypesForFilters(selected);
   const rankPreference = "DISTANCE" as const;
 

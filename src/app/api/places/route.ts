@@ -55,10 +55,13 @@ function parsePrice(raw: string | null): PriceFilter {
 
 function apiCost(kind: FoodKind, cuisines: string[]): number {
   if (kind === "drinks") return DRINKS_SEARCH_API_COST;
-  if (cuisines.some((c) => cuisineUsesTextSearch([c]))) {
-    return SALAD_SEARCH_API_COST;
-  }
-  return 1;
+  const picked = cuisines.filter((c) => c && c !== "any");
+  if (picked.length === 0) return 1;
+  // Each cuisine is its own Places call. Salad also runs a Text Search.
+  return picked.reduce(
+    (sum, cuisine) => sum + (cuisineUsesTextSearch([cuisine]) ? SALAD_SEARCH_API_COST : 1),
+    0,
+  );
 }
 
 function filterByPrice(places: Restaurant[], price: PriceFilter): Restaurant[] {

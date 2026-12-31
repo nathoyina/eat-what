@@ -483,6 +483,54 @@ describe("Places field mask for Nearby + Text Search", () => {
     expect(nearby.map((r) => r.name)).toEqual(["Chicken Rice Stall"]);
     expect(text.map((r) => r.name)).toEqual(["Chicken Rice Stall"]);
   });
+
+  it("searches each selected cuisine separately and merges the places", async () => {
+    const here = { latitude: 1.3786, longitude: 103.7622 };
+    const byType: Record<string, PlaceResult[]> = {
+      chinese_restaurant: [
+        place({ id: "cn1", displayName: { text: "Sichuan Chef" }, primaryType: "chinese_restaurant", location: here }),
+      ],
+      thai_restaurant: [
+        place({ id: "th1", displayName: { text: "My Thai Pot" }, primaryType: "thai_restaurant", location: here }),
+      ],
+      japanese_restaurant: [
+        place({ id: "jp1", displayName: { text: "Sushiro" }, primaryType: "sushi_restaurant", location: here }),
+      ],
+      korean_restaurant: [
+        place({ id: "kr1", displayName: { text: "Namu Bulgogi" }, primaryType: "korean_restaurant", location: here }),
+      ],
+    };
+    const requested: string[][] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string | URL, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body)) as { includedPrimaryTypes?: string[] };
+        const types = body.includedPrimaryTypes ?? [];
+        requested.push(types);
+        const places = types.flatMap((type) => byType[type] ?? []);
+        return { ok: true, json: async () => ({ places }) };
+      }),
+    );
+
+    const spots = await fetchNearbyFoodPlaces({
+      apiKey: "test",
+      lat: here.latitude,
+      lng: here.longitude,
+      radiusMeters: 1500,
+      areaId: "bukit-panjang",
+      cuisines: ["Chinese", "Thai", "Japanese", "Korean"],
+      foodKind: "meal",
+    });
+
+    expect(requested).toHaveLength(4);
+    expect(requested.every((types) => types.length <= 3)).toBe(true);
+    expect(spots.map((s) => s.name).sort()).toEqual([
+      "My Thai Pot",
+      "Namu Bulgogi",
+      "Sichuan Chef",
+      "Sushiro",
+    ]);
+  });
 });
 
 describe("bookmark search and shared spot details", () => {
