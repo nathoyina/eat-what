@@ -201,9 +201,9 @@ describe("empty / single-spot recovery UX", () => {
     });
   });
 
-  it("keeps a normal wheel once there are two spots", () => {
+  it("keeps a normal spin once there are two spots", () => {
     expect(recoveryUi({ count: 2, filters: mealFilters }).variant).toBe(
-      "wheel",
+      "spin",
     );
   });
 

@@ -140,7 +140,10 @@ export function usePlaces(request: SearchRequest | null): State & {
         setState({
           status: "ready",
           places,
-          message: data.message ?? null,
+          message:
+            data.source === "none"
+              ? "Spot search is taking a break. Try again later."
+              : (data.message ?? null),
           source: data.source ?? null,
           quota: data.quota ?? null,
         });

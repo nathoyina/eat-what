@@ -729,6 +729,134 @@ export function photoNameFromPlace(p: PlaceResult): string | undefined {
   return parsePlacePhotoName(p.photos?.[0]?.name) ?? undefined;
 }
 
+function restaurantFromPlace(
+  p: PlaceResult,
+  opts: { areaId: string; cuisine: string },
+): Restaurant | null {
+  if (!p.id || !p.displayName?.text) return null;
+  const lat = p.location?.latitude;
+  const lng = p.location?.longitude;
+  if (lat == null || lng == null) return null;
+  const name = p.displayName.text;
+  const address = p.formattedAddress ?? name;
+  return {
+    id: p.id,
+    placeId: p.id,
+    name,
+    area: opts.areaId,
+    cuisine: opts.cuisine,
+    priceLevel: priceLevelFromPlace(p),
+    lat,
+    lng,
+    address,
+    googleMapsQuery: `${name} ${address}`,
+    googleMapsUri: p.googleMapsUri,
+    priceRangeText: priceRangeTextFromPlace(p),
+    rating: ratingFromPlace(p),
+    photoName: photoNameFromPlace(p),
+    openNow: openNowFromPlace(p),
+  };
+}
+
+/**
+ * Map Text Search hits for bookmarking. Unlike the spin shortlist this keeps
+ * every kind of eatery (a kaya toast spot is a cafe; a drinks kiosk is fine)
+ * and only drops closed businesses and non-eateries.
+ */
+export function placesToSpots(
+  places: PlaceResult[],
+  opts: { areaId: string },
+): Restaurant[] {
+  const byId = new Map<string, Restaurant>();
+  for (const p of places) {
+    if (isClosedBusiness(p) || isNonEateryPlace(p)) continue;
+    const spot = restaurantFromPlace(p, {
+      areaId: opts.areaId,
+      cuisine: cuisineFromPlace(p, []),
+    });
+    if (spot) byId.set(spot.id, spot);
+  }
+  return [...byId.values()];
+}
+
+const SG_CENTRE = { latitude: 1.3521, longitude: 103.8198 };
+
+/**
+ * Scout spots to bookmark: Text Search for a dish (optionally near an area).
+ * One Places call. Results outside the bias radius are dropped.
+ */
+export async function searchSpotsToBookmark(opts: {
+  apiKey: string;
+  query: string;
+  areaName?: string;
+  lat?: number;
+  lng?: number;
+  radiusMeters?: number;
+}): Promise<Restaurant[]> {
+  const where = opts.areaName?.trim();
+  const textQuery = `${opts.query.trim()} ${where ? `${where} ` : ""}Singapore`.trim();
+  const hasPoint = opts.lat != null && opts.lng != null;
+  const radius = Math.min(50000, opts.radiusMeters ?? (hasPoint ? 5000 : 30000));
+  const centre = hasPoint
+    ? { latitude: opts.lat as number, longitude: opts.lng as number }
+    : SG_CENTRE;
+
+  const data = await callPlacesApi(opts.apiKey, "searchText", {
+    textQuery,
+    maxResultCount: 10,
+    languageCode: "en",
+    regionCode: "SG",
+    locationBias: { circle: { center: centre, radius } },
+  });
+
+  const spots = placesToSpots(data.places ?? [], {
+    areaId: where ?? "singapore",
+  });
+  if (!hasPoint) return spots;
+  return spots.filter((spot) =>
+    isWithinRadiusKm(centre.latitude, centre.longitude, spot.lat, spot.lng, radius / 1000),
+  );
+}
+
+const PLACE_ID_PATTERN = /^[A-Za-z0-9_-]{6,200}$/;
+
+export function isValidPlaceId(id: string | null | undefined): id is string {
+  return typeof id === "string" && PLACE_ID_PATTERN.test(id);
+}
+
+/**
+ * Live details for spots someone shared. Place Details (New) with the same
+ * field set as search. Returns null when Google has no such place.
+ */
+export async function fetchPlaceDetails(opts: {
+  apiKey: string;
+  placeId: string;
+}): Promise<Restaurant | null> {
+  if (!isValidPlaceId(opts.placeId)) return null;
+  const res = await fetch(
+    `https://places.googleapis.com/v1/places/${encodeURIComponent(opts.placeId)}?languageCode=en&regionCode=SG`,
+    {
+      headers: {
+        "X-Goog-Api-Key": opts.apiKey,
+        "X-Goog-FieldMask": PLACES_SEARCH_FIELD_MASK.replaceAll("places.", ""),
+      },
+      cache: "no-store",
+    },
+  );
+  if (res.status === 404) return null;
+  const data = (await res.json()) as PlaceResult & {
+    error?: { message?: string };
+  };
+  if (!res.ok) {
+    throw new Error(data.error?.message ?? `Places API error (${res.status})`);
+  }
+  return (
+    placesToSpots([{ ...data, id: data.id ?? opts.placeId }], {
+      areaId: "shared",
+    })[0] ?? null
+  );
+}
+
 export function placesToRestaurants(
   places: PlaceResult[],
   opts: {
@@ -991,6 +1119,24 @@ export async function fetchNearbyFoodPlaces(opts: {
       foodKind,
       priceFilter,
     });
+  }
+
+  const picked = selected.filter((c) => c && c !== "any");
+  // One Nearby call with several primary types under-fills: Bukit Panjang
+  // with Chinese + Thai + Japanese + Korean came back with 4 places, while
+  // the same cuisines searched one at a time returned about 20. Search each
+  // cuisine on its own and merge.
+  if (picked.length > 1) {
+    const batches = await Promise.all(
+      picked.map((cuisine) =>
+        fetchNearbyFoodPlaces({ ...opts, cuisines: [cuisine], priceFilter }),
+      ),
+    );
+    const byId = new Map<string, Restaurant>();
+    for (const batch of batches) {
+      for (const spot of batch) byId.set(spot.id, spot);
+    }
+    return [...byId.values()];
   }
 
   const primaryTypes = googleTypesForFilters(selected);

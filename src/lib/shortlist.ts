@@ -7,7 +7,7 @@ import type {
 } from "./types";
 import { WALK_RADIUS_OPTIONS } from "./types";
 
-/** Wheel needs two names to feel like a spin rather than a coin flip. */
+/** The wheel needs two names to feel like a spin rather than a coin flip. */
 export const MIN_WHEEL_CANDIDATES = 2;
 
 export function needsThinFallback(pricedCount: number): boolean {
@@ -198,7 +198,7 @@ export type RecoveryUi =
       widenLabel: typeof WIDEN_REACH_LABEL;
       canWidenReach: boolean;
     }
-  | { variant: "wheel" };
+  | { variant: "spin" };
 
 /** UI contract for 0 / 1 / 2+ in-range spots after a search. */
 export function recoveryUi(opts: {
@@ -232,5 +232,5 @@ export function recoveryUi(opts: {
       canWidenReach,
     };
   }
-  return { variant: "wheel" };
+  return { variant: "spin" };
 }

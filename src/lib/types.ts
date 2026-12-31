@@ -66,9 +66,8 @@ export const FILTER_FOOD_KINDS: {
 ];
 
 /**
- * Growth experiment A — defaults-only activation.
- * Applied after the user picks an area or GPS location so Find spots unlocks
- * without extra filter taps. Walk defaults to the 500 m cap.
+ * Defaults applied after the user picks an area or GPS location so the
+ * search unlocks without extra filter taps. Walk defaults to the 500 m cap.
  */
 export const ACTIVATION_DEFAULT_FILTERS: Filters = {
   kind: "meal",
@@ -138,6 +137,7 @@ export type LocationMode =
   | { type: "area"; areaId: string }
   | { type: "geo"; lat: number; lng: number };
 
+/** A bookmarked spot, kept on this device. */
 export type SavedSpot = {
   id: string;
   placeId?: string;
@@ -149,6 +149,12 @@ export type SavedSpot = {
   googleMapsQuery: string;
   googleMapsUri?: string;
   savedAt: string;
+  /** Singaporean food categories this spot is known for (dish ids). */
+  dishes?: string[];
+  /** Short personal note, e.g. "order the extra cockles". */
+  note?: string;
+  rating?: number;
+  photoName?: string;
 };
 
 export const REACH_KM: Record<Reach, number | null> = {
@@ -210,7 +216,7 @@ export const PRICE_ESTIMATES: Record<PriceLevel, string> = {
   4: "~S$80+",
 };
 
-/** Same $–$$$$ string the reel shows. Null when Google has no band. */
+/** Same $–$$$$ string the wheel shows. Null when Google has no band. */
 export function reelPriceSymbols(
   level: PriceLevel | null | undefined,
 ): string | null {
@@ -219,7 +225,7 @@ export function reelPriceSymbols(
 }
 
 /**
- * ResultCard / saved list price. Uses the same symbols as the reel.
+ * ResultCard / saved list price. Uses the same symbols as the wheel.
  * Returns null when missing so UI can hide the row instead of "Price n/a".
  */
 export function formatPriceLabel(

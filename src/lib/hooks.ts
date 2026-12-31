@@ -36,3 +36,11 @@ export function useSavedIdSet() {
   const spots = useSavedSpots();
   return useMemo(() => new Set(spots.map((s) => s.id)), [spots]);
 }
+
+export function useSavedSpot(id: string | null | undefined) {
+  const spots = useSavedSpots();
+  return useMemo(
+    () => (id ? (spots.find((s) => s.id === id) ?? null) : null),
+    [spots, id],
+  );
+}
