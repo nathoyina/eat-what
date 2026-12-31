@@ -1,15 +1,11 @@
-import { SPIN_VERSION, type SpinVersion } from "./spin-version";
-
 export type AnalyticsEvent = {
   name: "spin_started";
-  params: { spin_version: SpinVersion };
+  params: { pool_size: string };
 };
 
-/** Payload for the spin. The animation has not run yet; it does not pick the places. */
-export function spinStartedEvent(
-  version: SpinVersion = SPIN_VERSION,
-): AnalyticsEvent {
-  return { name: "spin_started", params: { spin_version: version } };
+/** Payload for the spin. The winner is already chosen; the wheel only reveals it. */
+export function spinStartedEvent(poolSize: number): AnalyticsEvent {
+  return { name: "spin_started", params: { pool_size: String(poolSize) } };
 }
 
 type Gtag = (
@@ -23,8 +19,8 @@ export function trackEvent(event: AnalyticsEvent, gtag?: Gtag): void {
   send?.("event", event.name, event.params);
 }
 
-export function trackSpinStarted(version: SpinVersion = SPIN_VERSION): void {
-  trackEvent(spinStartedEvent(version));
+export function trackSpinStarted(poolSize: number): void {
+  trackEvent(spinStartedEvent(poolSize));
 }
 
 function readGtag(): Gtag | undefined {

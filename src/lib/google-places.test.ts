@@ -3,10 +3,13 @@ import {
   classifyFoodKind,
   fetchNearbyFoodPlaces,
   fetchThinShortlistFallback,
+  fetchPlaceDetails,
   isMallPlace,
   isNonEateryPlace,
   placesToRestaurants,
+  placesToSpots,
   PLACES_SEARCH_FIELD_MASK,
+  searchSpotsToBookmark,
   type PlaceResult,
 } from "./google-places";
 
@@ -479,5 +482,89 @@ describe("Places field mask for Nearby + Text Search", () => {
     }
     expect(nearby.map((r) => r.name)).toEqual(["Chicken Rice Stall"]);
     expect(text.map((r) => r.name)).toEqual(["Chicken Rice Stall"]);
+  });
+});
+
+describe("bookmark search and shared spot details", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const katong = { latitude: 1.305, longitude: 103.905 };
+
+  it("keeps every eatery kind when scouting spots to bookmark", () => {
+    const spots = placesToSpots(
+      [
+        place({ id: "cafe", displayName: { text: "Ya Kun Kaya Toast" }, primaryType: "cafe", location: katong }),
+        place({ id: "stall", displayName: { text: "328 Katong Laksa" }, primaryType: "restaurant", location: katong }),
+        place({ id: "mall", displayName: { text: "Parkway Parade Shopping Centre" }, primaryType: "shopping_mall", types: ["shopping_mall"], location: katong }),
+        place({ id: "closed", displayName: { text: "Old Laksa" }, primaryType: "restaurant", businessStatus: "CLOSED_PERMANENTLY", location: katong }),
+      ],
+      { areaId: "katong" },
+    );
+    expect(spots.map((s) => s.name)).toEqual([
+      "Ya Kun Kaya Toast",
+      "328 Katong Laksa",
+    ]);
+  });
+
+  it("runs one Text Search, biases to the area, and drops far-away hits", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string | URL, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        return {
+          ok: true,
+          json: async () => ({
+            places: [
+              place({ id: "near", displayName: { text: "Katong Laksa" }, primaryType: "restaurant", location: katong }),
+              place({ id: "far", displayName: { text: "Jurong Laksa" }, primaryType: "restaurant", location: { latitude: 1.33, longitude: 103.74 } }),
+            ],
+          }),
+        };
+      }),
+    );
+    const spots = await searchSpotsToBookmark({
+      apiKey: "test",
+      query: "laksa",
+      areaName: "Katong",
+      lat: katong.latitude,
+      lng: katong.longitude,
+    });
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]?.textQuery).toBe("laksa Katong Singapore");
+    expect(spots.map((s) => s.id)).toEqual(["near"]);
+  });
+
+  it("loads Place Details with the search field set and rejects bad ids", async () => {
+    const calls: { url: string; mask: string | null }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL, init?: RequestInit) => {
+        calls.push({ url: String(url), mask: new Headers(init?.headers).get("X-Goog-FieldMask") });
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: "ChIJlaksa123",
+            displayName: { text: "328 Katong Laksa" },
+            formattedAddress: "51 E Coast Rd",
+            primaryType: "restaurant",
+            rating: 4.3,
+            location: katong,
+          }),
+        };
+      }),
+    );
+    expect(await fetchPlaceDetails({ apiKey: "k", placeId: "../evil" })).toBeNull();
+    expect(calls).toHaveLength(0);
+    const spot = await fetchPlaceDetails({ apiKey: "k", placeId: "ChIJlaksa123" });
+    expect(spot?.name).toBe("328 Katong Laksa");
+    expect(spot?.rating).toBe(4.3);
+    expect(calls[0]?.url).toContain("/v1/places/ChIJlaksa123");
+    expect(calls[0]?.mask).not.toContain("places.");
+    expect(calls[0]?.mask).toContain("rating");
   });
 });

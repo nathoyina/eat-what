@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mulberry32 } from "./random";
 import { filterRestaurants, locationChipLabel, pickWheelCandidates } from "./restaurants";
 import { MIN_WHEEL_CANDIDATES } from "./shortlist";
-import { pickSpinWinner } from "./spin-reel";
+import { pickWheelWinner } from "./wheel";
 import type { CompleteFilters, Restaurant } from "./types";
 
 const orchard = { lat: 1.3048, lng: 103.8318 };
@@ -88,7 +88,7 @@ describe("pickWheelCandidates", () => {
       if (shortlist.map((place) => place.id).join("|") !== prefix) {
         sawDifferentOrder = true;
       }
-      const pick = pickSpinWinner(shortlist, { random: rng });
+      const pick = pickWheelWinner(shortlist, { random: rng });
       const index = pool.findIndex((place) => place.id === pick?.winner.id);
       expect(index).toBeGreaterThanOrEqual(0);
       const tally = wins[index];
