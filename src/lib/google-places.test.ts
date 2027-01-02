@@ -278,6 +278,50 @@ describe("non-eatery Places filtering", () => {
     ).toEqual([]);
   });
 
+  it("drops jeans shops, tailors, salons, and condos that Text Search ranks as food", () => {
+    const leaks = [
+      place({
+        id: "compass-jeans",
+        displayName: { text: "Compass Jeans SG" },
+        formattedAddress: "25 Lor Kilat, #02-04, Singapore 598126",
+      }),
+      place({
+        id: "tailor",
+        displayName: { text: "68 Clothing Alteration" },
+        primaryType: "tailor",
+        primaryTypeDisplayName: { text: "Tailor" },
+        types: ["tailor", "point_of_interest"],
+      }),
+      place({
+        id: "linq",
+        displayName: { text: "The LINQ @ Beauty World" },
+        primaryType: "condominium_complex",
+        primaryTypeDisplayName: { text: "Condominium complex" },
+        types: ["condominium_complex"],
+      }),
+      place({
+        id: "salon",
+        displayName: { text: "Jean Hair & Beauty Salon" },
+        primaryType: "hair_salon",
+        primaryTypeDisplayName: { text: "Hair salon" },
+      }),
+    ];
+    expect(isNonEateryPlace(leaks[0]!)).toBe(true);
+    expect(isNonEateryPlace(leaks[1]!)).toBe(true);
+    expect(isNonEateryPlace(leaks[2]!)).toBe(true);
+    expect(isNonEateryPlace(leaks[3]!)).toBe(true);
+    expect(
+      placesToRestaurants(leaks, {
+        areaId: "beauty-world",
+        selected: [],
+        foodKind: "meal",
+        priceFilter: "any",
+        textSearch: true,
+      }),
+    ).toEqual([]);
+    expect(placesToSpots(leaks, { areaId: "beauty-world" })).toEqual([]);
+  });
+
   it("drops closed businesses and never-open hours, but keeps lunch-break OPERATIONAL spots", () => {
     expect(
       isNonEateryPlace(
@@ -547,6 +591,7 @@ describe("bookmark search and shared spot details", () => {
         place({ id: "cafe", displayName: { text: "Ya Kun Kaya Toast" }, primaryType: "cafe", location: katong }),
         place({ id: "stall", displayName: { text: "328 Katong Laksa" }, primaryType: "restaurant", location: katong }),
         place({ id: "mall", displayName: { text: "Parkway Parade Shopping Centre" }, primaryType: "shopping_mall", types: ["shopping_mall"], location: katong }),
+        place({ id: "jeans", displayName: { text: "Compass Jeans SG" }, location: katong }),
         place({ id: "closed", displayName: { text: "Old Laksa" }, primaryType: "restaurant", businessStatus: "CLOSED_PERMANENTLY", location: katong }),
       ],
       { areaId: "katong" },
