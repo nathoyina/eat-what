@@ -68,6 +68,7 @@ export function SpinApp() {
   const [spinId, setSpinId] = useState(0);
   const [targetIndex, setTargetIndex] = useState<number | null>(null);
   const [winner, setWinner] = useState<Restaurant | null>(null);
+  const [lastWinnerId, setLastWinnerId] = useState<string | null>(null);
   const [editingLocation, setEditingLocation] = useState(false);
   const [favOpen, setFavOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
@@ -104,6 +105,7 @@ export function SpinApp() {
   const clearResults = () => {
     setSearchRequest(null);
     setWinner(null);
+    setLastWinnerId(null);
     setTargetIndex(null);
     setSpinning(false);
     setReshuffle((n) => n + 1);
@@ -132,6 +134,7 @@ export function SpinApp() {
     if (!complete) return;
     setSearchRequest({ location, filters: complete, token: Date.now() });
     setWinner(null);
+    setLastWinnerId(null);
     setTargetIndex(null);
     setSpinning(false);
     setReshuffle((n) => n + 1);
@@ -143,6 +146,7 @@ export function SpinApp() {
     const only = pool[0];
     if (!only) return;
     setWinner(only);
+    setLastWinnerId(only.id);
     setTargetIndex(null);
     setSpinning(false);
   };
@@ -156,7 +160,9 @@ export function SpinApp() {
 
   const handleSpinRequest = () => {
     if (spinning || candidates.length < MIN_WHEEL_CANDIDATES) return;
-    const pick = pickWheelWinner(candidates, { excludeId: winner?.id ?? null });
+    const pick = pickWheelWinner(candidates, {
+      excludeId: lastWinnerId ?? winner?.id ?? null,
+    });
     if (!pick) return;
     trackSpinStarted(candidates.length);
     setSpinId((id) => id + 1);
@@ -168,7 +174,13 @@ export function SpinApp() {
   const handleSpinEnd = useCallback((rest: Restaurant) => {
     setSpinning(false);
     setWinner(rest);
+    setLastWinnerId(rest.id);
   }, []);
+
+  const handleSpinAgain = () => {
+    setFavOpen(false);
+    handleSpinRequest();
+  };
 
   const showToast = (text: string) => {
     setToast(text);
@@ -295,6 +307,7 @@ export function SpinApp() {
           walkLabel={walkLabel}
           saved={savedWinner}
           onSave={() => setFavOpen(true)}
+          onSpinAgain={handleSpinAgain}
           onClose={() => setWinner(null)}
         />
       ) : null}

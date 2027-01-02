@@ -27,6 +27,19 @@ describe("pickWheelWinner", () => {
     expect(pickWheelWinner(two, { excludeId: "a", random: () => 0.9 })?.winner.id).toBe("b");
     expect(pickWheelWinner([])).toBeNull();
   });
+
+  it("never repeats the last winner across respins when the pool has another spot", () => {
+    const random = mulberry32(11);
+    let lastId: string | null = null;
+    for (let i = 0; i < 40; i++) {
+      const pick: { winner: { id: string }; index: number } | null =
+        pickWheelWinner(pool, { excludeId: lastId, random });
+      expect(pick).not.toBeNull();
+      if (!pick) throw new Error("expected a winner");
+      if (lastId) expect(pick.winner.id).not.toBe(lastId);
+      lastId = pick.winner.id;
+    }
+  });
 });
 
 describe("wheel rotation", () => {

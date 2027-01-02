@@ -9,10 +9,18 @@ type Props = {
   walkLabel?: string | null;
   saved: SavedSpot | null;
   onSave: () => void;
+  onSpinAgain?: () => void;
   onClose: () => void;
 };
 
-export function SpotSheet({ restaurant, walkLabel, saved, onSave, onClose }: Props) {
+export function SpotSheet({
+  restaurant,
+  walkLabel,
+  saved,
+  onSave,
+  onSpinAgain,
+  onClose,
+}: Props) {
   return (
     <BottomSheet label={restaurant.name} onClose={onClose}>
       <ResultCard
@@ -22,6 +30,7 @@ export function SpotSheet({ restaurant, walkLabel, saved, onSave, onClose }: Pro
         savedDishes={saved?.dishes}
         note={saved?.note}
         onSave={onSave}
+        onSpinAgain={onSpinAgain}
       />
     </BottomSheet>
   );

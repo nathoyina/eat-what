@@ -76,6 +76,14 @@ const EXCLUDED_PRIMARY_TYPES = new Set([
   "market",
   "store",
   "clothing_store",
+  "womens_clothing_store",
+  "sportswear_store",
+  "shoe_store",
+  "jewelry_store",
+  "gift_shop",
+  "thrift_store",
+  "discount_store",
+  "liquor_store",
   "electronics_store",
   "home_goods_store",
   "furniture_store",
@@ -83,6 +91,19 @@ const EXCLUDED_PRIMARY_TYPES = new Set([
   "book_store",
   "pet_store",
   "pharmacy",
+  "tailor",
+  "hair_salon",
+  "hair_care",
+  "beauty_salon",
+  "beautician",
+  "barber_shop",
+  "nail_salon",
+  "laundry",
+  "florist",
+  "condominium_complex",
+  "apartment_building",
+  "apartment_complex",
+  "housing_complex",
   "hotel",
   "lodging",
   "motel",
@@ -165,9 +186,10 @@ const EXCLUDED_NON_EATERY_NEARBY = [
   "grocery_store",
   "convenience_store",
   "market",
+  "clothing_store",
+  "liquor_store",
   "hotel",
   "lodging",
-  "liquor_store",
   "park",
   "national_park",
   "parking",
@@ -263,6 +285,14 @@ const NON_EATERY_NAME_PATTERN =
 const FOOD_VENUE_NAME_PATTERN =
   /\b(restaurant|hawker|eatery|canteen|stall|kopitiam|cafe|café|bistro|diner|kitchen|bakery|bar|pub)\b/i;
 
+/** Jeans / clothing shops Google Text Search ranks for “jeans” near Beauty World. */
+const CLOTHING_NAME_PATTERN =
+  /\b(jeans|denim|clothing|apparel|alterations?|tailors?)\b/i;
+
+/** Display labels that still count as makan when Google's type is fuzzy. */
+const FOOD_DISPLAY_PATTERN =
+  /\b(restaurant|cafe|café|coffee|bakery|bar|pub|food|hawker|dessert|ice cream|snack|noodle|bistro|diner|kitchen|grill|steak|pizza|sushi|ramen|bbq|barbecue|kopitiam|canteen|eatery|takeaway|takeout|buffet|brunch|deli|salad|juice|tea)\b/i;
+
 const CLOSED_BUSINESS_STATUSES = new Set([
   "CLOSED_TEMPORARILY",
   "CLOSED_PERMANENTLY",
@@ -287,6 +317,23 @@ const EXCLUDED_PRIMARY_DISPLAY = new Set([
   "train station",
   "subway station",
   "ferry terminal",
+  "clothing store",
+  "shoe store",
+  "jewelry store",
+  "liquor store",
+  "tailor",
+  "hair salon",
+  "beauty salon",
+  "barber shop",
+  "nail salon",
+  "laundry",
+  "florist",
+  "condominium complex",
+  "apartment building",
+  "apartment complex",
+  "housing complex",
+  "services",
+  "service",
 ]);
 
 function nameLooksLikeSitDownRestaurant(primary: string): boolean {
@@ -349,6 +396,19 @@ function hasFoodTypeHint(p: PlaceResult): boolean {
       t === "salad_shop" ||
       t === "sandwich_shop" ||
       t === "deli",
+  );
+}
+
+function displayLooksLikeFood(display: string): boolean {
+  return Boolean(display) && FOOD_DISPLAY_PATTERN.test(display);
+}
+
+/** True when Google gave a food type, a makan name, or a food display label. */
+export function hasFoodEvidence(p: PlaceResult): boolean {
+  const name = p.displayName?.text ?? "";
+  const display = (p.primaryTypeDisplayName?.text ?? "").trim();
+  return (
+    hasFoodVenueName(name) || hasFoodTypeHint(p) || displayLooksLikeFood(display)
   );
 }
 
@@ -461,6 +521,15 @@ export function isNonEateryPlace(p: PlaceResult): boolean {
   }
   if (isMallPlace(p)) return true;
   if (NON_EATERY_NAME_PATTERN.test(name) && !foodName) return true;
+  if (CLOTHING_NAME_PATTERN.test(name) && !foodName) return true;
+  if (
+    display &&
+    !displayLooksLikeFood(display) &&
+    !foodName &&
+    !hasFoodTypeHint(p)
+  ) {
+    return true;
+  }
 
   if (foodName || hasFoodTypeHint(p)) return false;
 
@@ -769,7 +838,9 @@ export function placesToSpots(
 ): Restaurant[] {
   const byId = new Map<string, Restaurant>();
   for (const p of places) {
-    if (isClosedBusiness(p) || isNonEateryPlace(p)) continue;
+    if (isClosedBusiness(p) || isNonEateryPlace(p) || !hasFoodEvidence(p)) {
+      continue;
+    }
     const spot = restaurantFromPlace(p, {
       areaId: opts.areaId,
       cuisine: cuisineFromPlace(p, []),
@@ -875,6 +946,11 @@ export function placesToRestaurants(
   for (const p of places) {
     if (!p.id || !p.displayName?.text) continue;
     if (isNonEateryPlace(p)) {
+      continue;
+    }
+    // Text Search ranks anything matching the query, including jeans shops
+    // with no food type. Nearby is already constrained to makan types.
+    if (opts.textSearch && !hasFoodEvidence(p)) {
       continue;
     }
     if (classifyFoodKind(p) !== foodKind) {
@@ -1244,7 +1320,7 @@ export async function fetchThinShortlistFallback(opts: {
       foodKind === "meal" && selected.length === 1 && selected[0] !== "any"
         ? selected[0]
         : undefined,
-    textSearch: selected.length === 1 && selected[0] === "Salad",
+    textSearch: true,
     priceFilter: "any",
     foodKind,
   });
