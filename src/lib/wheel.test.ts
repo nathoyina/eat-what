@@ -32,10 +32,12 @@ describe("pickWheelWinner", () => {
     const random = mulberry32(11);
     let lastId: string | null = null;
     for (let i = 0; i < 40; i++) {
-      const pick = pickWheelWinner(pool, { excludeId: lastId, random });
+      const pick: { winner: { id: string }; index: number } | null =
+        pickWheelWinner(pool, { excludeId: lastId, random });
       expect(pick).not.toBeNull();
-      if (lastId) expect(pick!.winner.id).not.toBe(lastId);
-      lastId = pick!.winner.id;
+      if (!pick) throw new Error("expected a winner");
+      if (lastId) expect(pick.winner.id).not.toBe(lastId);
+      lastId = pick.winner.id;
     }
   });
 });
